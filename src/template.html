@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tribün – Futbol maç günlüğü</title>
+<style>
+  /* X (Twitter) yazı tipi yığını: Chirp lisanslı olduğu için gömülemez, X'in kendi yedek yığını kullanıldı */
+  :root{
+    --font: "TwitterChirp", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --bg:#000; --panel:#0b0b0c; --panel2:#16181c; --line:#2f3336; --text:#e7e9ea; --muted:#71767b;
+    --accent:#3b82ff; --accent-soft:rgba(59,130,255,.15); --hero:#0b1f5c; --star:#ffd23f;
+  }
+  body[data-theme="ucl"]{--accent:#3b82ff;--accent-soft:rgba(59,130,255,.15);--hero:#0b1f5c}
+  body[data-theme="uel"]{--accent:#ff7a1a;--accent-soft:rgba(255,122,26,.15);--hero:#4a2000}
+  body[data-theme="uecl"]{--accent:#22c55e;--accent-soft:rgba(34,197,94,.15);--hero:#05341b}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased}
+  button,select,input,textarea{font-family:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+
+  header.top{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .top .wrap{display:flex;align-items:center;gap:14px;height:56px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.5px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .logo i{width:22px;height:22px;border-radius:50%;background:var(--accent);display:inline-block;box-shadow:0 0 0 4px var(--accent-soft)}
+  nav{display:flex;gap:2px}
+  nav button{background:none;border:0;padding:8px 12px;border-radius:999px;font-size:15px;font-weight:600;color:var(--muted)}
+  nav button:hover{background:var(--panel2)}
+  nav button.on{color:var(--text);box-shadow:inset 0 -3px 0 var(--accent);border-radius:0}
+  .spacer{flex:1}
+  .themes{display:flex;gap:4px;background:var(--panel2);padding:4px;border-radius:999px;border:1px solid var(--line)}
+  .themes button{border:0;background:none;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:700;color:var(--muted);display:flex;gap:6px;align-items:center}
+  .themes button .dot{width:10px;height:10px;border-radius:50%}
+  .themes button.on{background:var(--text);color:#000}
+
+  .searchbox{position:relative;flex:1;max-width:340px}
+  .searchbox input{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:14.5px}
+  .searchbox input:focus{outline:2px solid var(--accent);border-color:transparent}
+  .dd{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 8px 30px rgba(255,255,255,.08);z-index:40;max-height:60vh;overflow-y:auto}
+  .dd div{padding:10px 16px;font-size:14.5px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+  .dd div small{color:var(--muted)}
+  .dd div:hover{background:var(--panel2)}
+  .dd .none{color:var(--muted);cursor:default}
+
+  .hero{background:linear-gradient(180deg,var(--hero),#000 92%);border-bottom:1px solid var(--line);padding:34px 0 24px}
+  .hero h1{margin:0 0 6px;font-size:30px;letter-spacing:-1px;line-height:1.1}
+  .hero p{margin:0;color:#b7bcc0;font-size:15px;max-width:620px}
+  .hero .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+
+  .bar{display:flex;gap:10px;align-items:center;margin:20px 0 6px;flex-wrap:wrap}
+  select{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14.5px;max-width:100%}
+  select:focus{outline:2px solid var(--accent);border-color:transparent}
+  .chip{border:1px solid var(--line);background:none;padding:6px 14px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted)}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  h2.sec{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:24px 0 8px;font-weight:700;border-bottom:1px solid var(--line);padding-bottom:8px;display:flex;justify-content:space-between}
+  .notice{margin:14px 0;padding:12px 14px;border:1px solid var(--line);background:var(--panel2);border-radius:12px;color:var(--muted);font-size:13.5px;line-height:1.45}
+  .notice b{color:var(--text)}
+  .notice.err{border-color:#f4212e;color:#ffb3b8}
+
+  .mrow{display:grid;grid-template-columns:78px 1fr auto;gap:12px;align-items:center;padding:12px 8px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}
+  .mrow:hover{background:var(--panel2)}
+  .mrow .d{font-size:12.5px;color:var(--muted);line-height:1.3}
+  .mrow .d b{display:block;color:var(--text);font-size:14px}
+  .mrow .mt{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;min-width:0}
+  .mrow .mt .h{text-align:right}.mrow .mt .a{text-align:left}
+  .mrow .mt span.n{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+  .mrow .mt span.n.me{color:var(--accent)}
+  .mrow .sc{font-weight:800;font-size:17px;background:var(--panel2);border-radius:8px;padding:2px 10px;letter-spacing:1px}
+  .mrow .cmp{grid-column:2;font-size:12px;color:var(--muted);margin-top:-6px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mrow .acts{display:flex;gap:2px;align-items:center}
+  .res{display:inline-block;width:20px;height:20px;border-radius:5px;font-size:11px;font-weight:800;text-align:center;line-height:20px;margin-right:4px}
+  .res.W{background:#0a7d3a}.res.D{background:#555a60}.res.L{background:#a3202b}
+  .ico{width:34px;height:34px;border-radius:50%;border:0;background:none;display:grid;place-items:center;color:var(--muted)}
+  .ico:hover{background:var(--accent-soft);color:var(--accent)}
+  .ico.on.eye{color:#22c55e}.ico.on.heart{color:#f91880}
+  .ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2}
+  .ico.on svg{fill:currentColor}
+  .more{display:block;margin:18px auto;background:none;border:1px solid var(--line);border-radius:999px;padding:9px 22px;font-weight:700}
+  .more:hover{background:var(--panel2)}
+
+  .stars{display:inline-flex;gap:1px;font-size:15px;line-height:1;user-select:none;vertical-align:middle}
+  .stars.lg{font-size:34px;gap:3px;cursor:pointer}
+  .st{background:linear-gradient(90deg,var(--star) var(--p,0%),#3a3d41 var(--p,0%));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+
+  .tcard{display:flex;gap:16px;align-items:center;margin:20px 0 4px;flex-wrap:wrap}
+  .crest{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;border:2px solid rgba(255,255,255,.12);flex:none}
+  .tcard h2{margin:0;font-size:26px;letter-spacing:-.5px}
+  .tcard small{color:var(--muted);font-size:14px}
+  .sum{display:flex;gap:22px;flex-wrap:wrap;margin:10px 0 4px;color:var(--muted);font-size:14px}
+  .sum b{display:block;font-size:24px;color:var(--text)}
+
+  .ov{position:fixed;inset:0;background:rgba(91,112,131,.4);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:5vh 12px}
+  .ov.open{display:flex}
+  .modal{background:var(--bg);border:1px solid var(--line);border-radius:20px;width:100%;max-width:620px;overflow:hidden}
+  .mhead{background:linear-gradient(180deg,var(--hero),#000);padding:22px 22px 18px;position:relative}
+  .mhead .meta{font-size:12.5px;color:var(--muted);margin-bottom:12px;padding-right:40px}
+  .mhead .meta b{color:var(--accent)}
+  .mteams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center}
+  .mteams .tm{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:15px}
+  .mteams .tm .crest{width:50px;height:50px;font-size:15px}
+  .mteams .big{font-size:32px;font-weight:800;letter-spacing:1px}
+  .x{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.5);font-size:18px}
+  .mbody{padding:18px 22px 24px}
+  .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+  .lbl{font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}
+  textarea,input.t{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px;resize:vertical}
+  textarea:focus,input.t:focus{outline:2px solid var(--accent);border-color:transparent}
+  .btn{background:var(--accent);border:0;color:#fff;font-weight:700;padding:10px 20px;border-radius:999px;font-size:15px}
+  .btn.ghost{background:none;border:1px solid var(--line)}
+  .rev{padding:14px 0;border-top:1px solid var(--line);display:flex;gap:12px}
+  .av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;font-size:13px;background:var(--accent)}
+  .rev .u{font-weight:700;font-size:14.5px}.rev .u small{color:var(--muted);font-weight:400;margin-left:6px}
+  .rev p{margin:4px 0 0;font-size:15px;line-height:1.4;white-space:pre-wrap}
+  .empty{color:var(--muted);padding:34px 0;text-align:center}
+  .spin{color:var(--muted);padding:34px 0;text-align:center}
+  footer{color:var(--muted);font-size:12.5px;padding:34px 0 50px;text-align:center;line-height:1.6}
+
+  .pbtn{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--panel2);padding:0;overflow:hidden;display:grid;place-items:center;color:var(--muted);flex:none}
+  .pbtn:hover,.pbtn.on{border-color:var(--accent)}
+  .pbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+  .avatar{border-radius:50%;overflow:hidden;display:grid;place-items:center;font-weight:800;color:#fff;flex:none;background:var(--accent)}
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .pcard{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin:24px 0 8px}
+  .pcard h2{margin:0;font-size:26px;letter-spacing:-.5px}
+  .pcard .nick{color:var(--muted);font-size:15px}
+  .pcard p{margin:8px 0 0;max-width:520px;line-height:1.4;white-space:pre-wrap}
+  .pid{display:inline-flex;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 5px 4px 12px;font-size:13px;margin-top:8px}
+  .pid code{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5px}
+  .pid button{border:0;background:var(--accent);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+  .form{display:grid;gap:14px;max-width:520px;margin:18px 0}
+  .form label{font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:700;display:block;margin-bottom:5px}
+  .form input[type=text],.form textarea,.fin{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px}
+  .form input:focus,.form textarea:focus,.fin:focus{outline:2px solid var(--accent);border-color:transparent}
+  .ferr{color:#ff8a93;font-size:13px;min-height:16px}
+  .avrow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .stats{display:flex;gap:26px;flex-wrap:wrap;margin:14px 0}
+  .stats div{color:var(--muted);font-size:13px}.stats b{display:block;font-size:24px;color:var(--text)}
+  .friend{display:flex;gap:12px;align-items:center;padding:12px 8px;border-bottom:1px solid var(--line)}
+  .friend .fi{flex:1;min-width:0}.friend .fi b{display:block}.friend .fi small{color:var(--muted)}
+  .pill{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .pill.ok{color:#22c55e;border-color:#22c55e}
+  .fr{display:inline-flex;margin-right:6px;padding-left:5px}
+  .fr .avatar{width:20px;height:20px;font-size:9px;margin-left:-5px;border:1px solid var(--bg)}
+  .dayh{font-size:15px;font-weight:800;margin:26px 0 4px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:6px}
+  .dayh small{color:var(--muted);font-weight:500;font-size:12.5px}
+  .btn.sm{padding:6px 14px;font-size:13.5px}
+  .btn.danger{background:none;border:1px solid #6b1f27;color:#ff8a93}
+  textarea.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;height:64px;word-break:break-all}
+  @media(max-width:700px){.top .wrap{gap:8px}.logo span,.themes button span{display:none}nav button{padding:8px 7px;font-size:13.5px}.mrow{grid-template-columns:56px 1fr auto}.hero h1{font-size:24px}}
+</style>
+</head>
+<body data-theme="ucl">
+
+<header class="top"><div class="wrap">
+  <div class="logo" id="logo"><i></i><span>Tribün</span></div>
+  <div class="searchbox"><input id="q" type="search" placeholder="Takım ara… (Galatasaray, Arsenal)" autocomplete="off"><div class="dd" id="dd" hidden></div></div>
+  <nav>
+    <button data-tab="matches" class="on">Maçlar</button>
+    <button data-tab="diary">Günlük</button>
+    <button data-tab="reviews">Notlar</button>
+  </nav>
+  <div class="spacer"></div>
+  <div class="themes" id="themes">
+    <button data-theme="ucl" class="on" title="Şampiyonlar Ligi"><i class="dot" style="background:#3b82ff"></i><span>ŞL</span></button>
+    <button data-theme="uel" title="Avrupa Ligi"><i class="dot" style="background:#ff7a1a"></i><span>AL</span></button>
+    <button data-theme="uecl" title="Konferans Ligi"><i class="dot" style="background:#22c55e"></i><span>KL</span></button>
+  </div>
+  <button class="pbtn" id="profBtn" title="Profil" aria-label="Profil"></button>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <div class="tag" id="heroTag">UEFA Şampiyonlar Ligi</div>
+  <h1>Tüm dönemlerin maçlarını puanla,<br>yorumla, günlüğüne ekle.</h1>
+  <p id="heroP">Bir takım ara, rakibini seç ve geçmiş karşılaşmalarını oyla. Profilini oluştur, arkadaşlarını ekle.</p>
+</div></section>
+
+<main class="wrap" id="view"><div class="spin">Veri açılıyor, birkaç saniye sürebilir…</div></main>
+<footer id="foot"></footer>
+
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+
+<script type="text/plain" id="blob">@@BLOB@@</script>
+<script>
+/* =====================  YARDIMCILAR  ===================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fold=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i').replace(/İ/g,'i').toLowerCase();
+const hue=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 45% 38%)`};
+const init=n=>n.split(/\s+/).map(w=>w[0]).join("").slice(0,3).toUpperCase();
+const MONTHS=["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
+const fmtD=d=>{const [y,m,g]=d.split('-');return {g:+g,m:MONTHS[+m-1],y}};
+const icoEye='<svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const icoHeart='<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.5-8-11a4.5 4.5 0 018-2.7A4.5 4.5 0 0120 10c0 5.5-8 11-8 11z"/></svg>';
+function starsHTML(v,cls=""){let s=`<span class="stars ${cls}">`;for(let i=1;i<=5;i++){const p=Math.max(0,Math.min(1,v-(i-1)))*100;s+=`<span class="st" style="--p:${p}%">★</span>`}return s+"</span>"}
+const loaded={};
+function loadJS(src){return loaded[src]||(loaded[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{delete loaded[src];rej(new Error(src))};document.head.appendChild(s)}))}
+
+/* =====================  DURUM  ===================== */
+const KEY="tribun_v2";
+let S={ratings:{},watched:{},liked:{},reviews:{},motm:{},logged:{},meta:{},profile:null,friends:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let IDX=null, NAMES=[], FOLDED=[], COMP_ID={}, REG={};
+let theme="ucl", tab="matches";
+const THEME_COMP={ucl:"UEFA Şampiyonlar Ligi",uel:"UEFA Avrupa Ligi",uecl:"UEFA Konferans Ligi"};
+const V={comp:null,season:null,team:null,opp:null,tcomp:'all',tseason:'all',shown:60,view:'matches',mode:'recent',days:7,scope:'major',friend:null,pedit:false,pdraft:{}};
+const nm=id=>NAMES[id]||'?';
+const mid=m=>`${m[0]}|${m[1]}|${m[2]}`;
+const compName=c=>IDX.comps[c];
+
+/* =====================  MAÇ SATIRI  ===================== */
+function row(m,focus,ovr){
+  const id=mid(m); REG[id]=m;
+  const d=fmtD(m[0]), hn=nm(m[1]), an=nm(m[2]);
+  const w=!!S.watched[id], l=!!S.liked[id], r=ovr!==undefined?ovr:S.ratings[id];
+  let res='';
+  if(focus!=null){const gf=m[1]===focus?m[3]:m[4], ga=m[1]===focus?m[4]:m[3]; const k=gf>ga?'W':gf<ga?'L':'D'; res=`<span class="res ${k}">${k==='W'?'G':k==='L'?'M':'B'}</span>`}
+  return `<div class="mrow" data-id="${esc(id)}">
+    <div class="d"><b>${d.g} ${d.m}</b>${d.y}</div>
+    <div><div class="mt"><div class="h"><span class="n ${m[1]===focus?'me':''}">${esc(hn)}</span></div><div>${res}<span class="sc">${m[3]}–${m[4]}</span></div><div class="a"><span class="n ${m[2]===focus?'me':''}">${esc(an)}</span></div></div>
+      <div class="cmp" style="margin-top:4px">${esc(compName(m[5]))}${m[6]?' · '+esc(m[6]):''}</div></div>
+    <div class="acts">${friendChips(id)}${r?starsHTML(r):''}
+      <button class="ico eye ${w?'on':''}" data-act="watch" title="İzledim">${icoEye}</button>
+      <button class="ico heart ${l?'on':''}" data-act="like" title="Beğen">${icoHeart}</button></div></div>`;
+}
+
+/* =====================  GÖRÜNÜMLER  ===================== */
+function compOptions(sel){
+  const all=IDX.comps.map((n,i)=>({n,i,k:(IDX.compSeasons[i]||[]).length})).filter(x=>x.k);
+  const uefa=all.filter(x=>/^UEFA/.test(x.n)), nat=all.filter(x=>/^Milli/.test(x.n)).sort((a,b)=>b.k-a.k||a.n.localeCompare(b.n,'tr'));
+  const lig=all.filter(x=>!/^UEFA|^Milli/.test(x.n)).sort((a,b)=>a.n.localeCompare(b.n,'tr'));
+  const o=g=>g.map(x=>`<option value="${x.i}" ${x.i==sel?'selected':''}>${esc(x.n)}</option>`).join('');
+  return `<optgroup label="UEFA">${o(uefa)}</optgroup><optgroup label="Ligler ve kupalar">${o(lig)}</optgroup><optgroup label="Milli takımlar">${o(nat)}</optgroup>`;
+}
+async function viewBrowse(){
+  if(V.comp==null){V.comp=COMP_ID[THEME_COMP[theme]]; V.season=(IDX.compSeasons[V.comp]||[])[0]}
+  const seasons=IDX.compSeasons[V.comp]||[]; if(!seasons.includes(V.season)) V.season=seasons[0];
+  $("#view").innerHTML=modeBar()+`<div class="bar"><select id="selComp">${compOptions(V.comp)}</select><select id="selSeason">${seasons.map(s=>`<option ${s===V.season?'selected':''}>${s}</option>`).join('')}</select></div>`+
+    (/^UEFA (Avrupa|Konferans)/.test(compName(V.comp))?`<div class="notice"><b>Not:</b> Açık veri kaynaklarında ${esc(compName(V.comp))} yalnızca son sezonlar var. Eski UEFA Kupası maçları için tek tek ekleme yapılabilir (2000 finali eklendi).</div>`:'')+
+    `<div id="list"><div class="spin">Yükleniyor…</div></div>`;
+  const rows=(DB.cs[`${V.comp}_${V.season}`]||[]).slice().sort((a,b)=>a[0]<b[0]?1:-1);
+  const uefa=/^UEFA/.test(compName(V.comp)); let html='', last='';
+  for(const m of rows){const g=uefa?(m[6]||'').replace(/ \| Leg \d/,'').replace(/ · Leg \d/,''):m[0].slice(0,7); if(g!==last){html+=`<h2 class="sec"><span>${esc(uefa?g||'—':MONTHS[+g.slice(5)-1]+' '+g.slice(0,4))}</span></h2>`;last=g} html+=row(m)}
+  $("#list").innerHTML=`<h2 class="sec"><span>${compName(V.comp)} · ${V.season}</span><span>${rows.length} maç</span></h2>`+(html||'<div class="empty">Maç yok.</div>');
+}
+async function viewTeam(){
+  const id=V.team; $("#view").innerHTML='<div class="spin">Yükleniyor…</div>';
+  const all=(DB.team[id]||[]).slice().sort((a,b)=>a[0]<b[0]?1:-1);
+  let rows=all;
+  if(V.opp!=null) rows=rows.filter(m=>m[1]===V.opp||m[2]===V.opp);
+  const compsIn=[...new Set(rows.map(m=>m[5]))].sort((a,b)=>compName(a).localeCompare(compName(b),'tr'));
+  if(V.tcomp!=='all') rows=rows.filter(m=>m[5]==V.tcomp);
+  const seasonOf=m=>m[0].slice(0,4);
+  const years=[...new Set(rows.map(seasonOf))].sort().reverse();
+  if(V.tseason!=='all') rows=rows.filter(m=>seasonOf(m)===V.tseason);
+  let w=0,d=0,l=0,gf=0,ga=0; for(const m of rows){const f=m[1]===id?m[3]:m[4],a=m[1]===id?m[4]:m[3];gf+=f;ga+=a;f>a?w++:f<a?l++:d++}
+  const t=IDX.teams[id];
+  $("#view").innerHTML=`
+    <div class="tcard"><div class="crest" style="background:${hue(t[1])}">${esc(init(t[1]))}</div><div><h2>${esc(t[1])}</h2><small>${t[3]}–${t[4]} arası ${t[2].toLocaleString('tr')} maç kayıtlı</small></div></div>
+    <div class="bar">
+      <div class="searchbox" style="max-width:260px"><input id="oppq" placeholder="${V.opp!=null?esc(nm(V.opp)):'Rakip seç (ör. Arsenal)'}" autocomplete="off"><div class="dd" id="dd2" hidden></div></div>
+      ${V.opp!=null?`<button class="chip on" id="clrOpp">✕ ${esc(nm(V.opp))}</button>`:''}
+      <select id="tComp"><option value="all">Tüm turnuvalar</option>${compsIn.map(c=>`<option value="${c}" ${V.tcomp==c?'selected':''}>${esc(compName(c))}</option>`).join('')}</select>
+      <select id="tSeason"><option value="all">Tüm yıllar</option>${years.map(y=>`<option ${V.tseason===y?'selected':''}>${y}</option>`).join('')}</select>
+    </div>
+    <div class="sum"><div><b>${rows.length}</b>maç</div><div><b>${w}</b>galibiyet</div><div><b>${d}</b>beraberlik</div><div><b>${l}</b>mağlubiyet</div><div><b>${gf}–${ga}</b>averaj</div></div>
+    <h2 class="sec"><span>${V.opp!=null?esc(t[1])+' – '+esc(nm(V.opp)):'Maçlar'}</span><span>yeniden eskiye</span></h2>
+    ${rows.slice(0,V.shown).map(m=>row(m,id)).join('')||'<div class="empty">Bu filtreyle maç bulunamadı.</div>'}
+    ${rows.length>V.shown?`<button class="more" id="more">Daha fazla göster (${rows.length-V.shown})</button>`:''}`;
+}
+function viewDiary(){
+  const L=Object.keys(S.logged).filter(id=>S.meta[id]).sort((a,b)=>S.logged[b]-S.logged[a]);
+  let html='',last='';
+  for(const id of L){const ds=dateStrFromTs(S.logged[id]); if(ds!==last){html+=dayHeader(ds);last=ds} html+=row(S.meta[id])}
+  $("#view").innerHTML=`<h2 class="sec"><span>Günlüğüm</span><span>${L.length} maç</span></h2>`+(html||'<div class="empty">Henüz günlüğün boş. Bir maça girip puan ver ya da “İzledim” de.</div>');
+}
+function viewReviews(){
+  const items=Object.keys(S.reviews).filter(id=>S.meta[id]).flatMap(id=>S.reviews[id].map(r=>({id,r}))).sort((a,b)=>b.r.t-a.r.t);
+  $("#view").innerHTML=`<h2 class="sec"><span>Notlarım</span></h2>`+(items.map(({id,r})=>{const m=S.meta[id];return `<div class="rev"><div class="av">Sen</div><div><div class="u">${esc(nm(m[1]))} ${m[3]}–${m[4]} ${esc(nm(m[2]))}<small>${new Date(r.t).toLocaleDateString("tr-TR")} · ${esc(compName(m[5]))}</small></div>${S.ratings[id]?starsHTML(S.ratings[id]):''}<p>${esc(r.text)}</p></div></div>`}).join('')||'<div class="empty">Henüz not yazmadın.</div>');
+}
+function render(){
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab && V.view!=='team' && tab!=='profile'));
+  $("#profBtn").classList.toggle('on',tab==='profile'); paintProfBtn();
+  if(tab==='profile') return viewProfile();
+  if(tab==='diary') return viewDiary(); if(tab==='reviews') return viewReviews();
+  return V.view==='team' ? viewTeam() : viewMatches();
+}
+
+/* =====================  MODAL  ===================== */
+function openModal(id){
+  const m=REG[id]||S.meta[id]; if(!m) return;
+  const rating=S.ratings[id]||0, mine=S.reviews[id]||[];
+  const d=fmtD(m[0]);
+  $("#modal").innerHTML=`
+    <div class="mhead"><button class="x" data-close>✕</button>
+      <div class="meta"><b>${esc(compName(m[5]))}</b>${m[6]?' · '+esc(m[6]):''} · ${d.g} ${d.m} ${d.y}</div>
+      <div class="mteams">
+        <div class="tm"><div class="crest" style="background:${hue(nm(m[1]))}">${esc(init(nm(m[1])))}</div>${esc(nm(m[1]))}</div>
+        <div class="big">${m[3]} – ${m[4]}</div>
+        <div class="tm"><div class="crest" style="background:${hue(nm(m[2]))}">${esc(init(nm(m[2])))}</div>${esc(nm(m[2]))}</div></div></div>
+    <div class="mbody" data-id="${esc(id)}">
+      <div class="lbl">Puanın</div>
+      <div class="row"><div id="rate">${starsHTML(rating,"lg")}</div><button class="btn ghost" id="clr">Temizle</button>
+        <button class="ico eye ${S.watched[id]?'on':''}" data-act="watch" style="width:44px;height:44px">${icoEye}</button>
+        <button class="ico heart ${S.liked[id]?'on':''}" data-act="like" style="width:44px;height:44px">${icoHeart}</button></div>
+      <div class="lbl">Maçın adamı</div>
+      <div class="row"><input class="t" id="motm" placeholder="Oyuncu adı" value="${esc(S.motm[id]||'')}"></div>
+      <div class="lbl">Not</div>
+      <textarea id="rtext" rows="3" placeholder="Bu maç nasıldı?"></textarea>
+      <div class="row" style="margin-top:12px"><button class="btn" id="post">Kaydet</button></div>
+      <h2 class="sec"><span>Notların</span></h2>
+      ${mine.map(r=>`<div class="rev"><div class="av">Sen</div><div><div class="u">Sen<small>${new Date(r.t).toLocaleDateString("tr-TR")}</small></div>${rating?starsHTML(rating):''}<p>${esc(r.text)}</p></div></div>`).join('')||'<div class="empty" style="padding:16px 0">Henüz not yok. Topluluk yorumları ileride sunucu eklenince gelecek.</div>'}
+    </div>`;
+  $("#ov").classList.add("open");
+}
+const closeModal=()=>{$("#ov").classList.remove("open");render()};
+function touch(id){ S.meta[id]=REG[id]||S.meta[id]; if(!S.logged[id]) S.logged[id]=Date.now() }
+
+/* =====================  ARAMA  ===================== */
+function search(q){ q=fold(q.trim()); if(!q) return [];
+  const out=[]; for(let i=0;i<FOLDED.length;i++){const f=FOLDED[i]; const p=f.startsWith(q)?0:f.includes(' '+q)?1:f.includes(q)?2:-1; if(p>=0) out.push([p,i])}
+  out.sort((a,b)=>a[0]-b[0]||IDX.teams[b[1]][2]-IDX.teams[a[1]][2]); return out.slice(0,12).map(x=>x[1]);
+}
+function ddHTML(ids){return ids.length?ids.map(i=>`<div data-tid="${i}">${esc(nm(i))}<small>${IDX.teams[i][3]}–${IDX.teams[i][4]} · ${IDX.teams[i][2]} maç</small></div>`).join(''):'<div class="none">Sonuç yok</div>'}
+function hookSearch(input,dd,onPick){
+  input.addEventListener('input',()=>{const q=input.value; if(!q.trim()){dd.hidden=true;return} dd.innerHTML=ddHTML(search(q)); dd.hidden=false});
+  dd.addEventListener('mousedown',e=>{const el=e.target.closest('[data-tid]'); if(!el) return; e.preventDefault(); dd.hidden=true; input.value=''; onPick(+el.dataset.tid)});
+  input.addEventListener('blur',()=>setTimeout(()=>dd.hidden=true,120));
+}
+
+
+let DB={cs:{},team:{}};
+async function decodeData(){
+  const b64=document.getElementById('blob').textContent.trim();
+  const bin=atob(b64), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+  const text=await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  const nl=text.indexOf('\n'); const H=JSON.parse(text.slice(0,nl));
+  const cs={}, team={}, seasonSets={};
+  let pos=nl+1; const len=text.length;
+  while(pos<len){
+    let e=text.indexOf('\n',pos); if(e<0) e=len;
+    const p=text.slice(pos,e).split(','); pos=e+1; if(p.length<8) continue;
+    const d=p[0], date=d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8);
+    const row=[date,+p[1],+p[2],+p[3],+p[4],+p[5],H.stages[+p[6]]];
+    const k=p[5]+'_'+H.seasons[+p[7]]; (cs[k]||(cs[k]=[])).push(row);
+    (team[row[1]]||(team[row[1]]=[])).push(row); (team[row[2]]||(team[row[2]]=[])).push(row);
+    (seasonSets[p[5]]||(seasonSets[p[5]]=new Set())).add(H.seasons[+p[7]]);
+  }
+  const compSeasons={}; for(const c in seasonSets) compSeasons[c]=[...seasonSets[c]].sort().reverse();
+  IDX={comps:H.comps,teams:H.teams,compSeasons}; DB={cs,team};
+}
+
+/* =====================  TARİH ETİKETLERİ  ===================== */
+const DAYMS=864e5, pad2=n=>String(n).padStart(2,'0');
+const MONTHS_L=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const DOWS=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+const dayNum=ds=>{const [y,m,d]=ds.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/DAYMS)};
+const todayNum=()=>{const n=new Date();return Math.round(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/DAYMS)};
+const fullDate=ds=>{const [y,m,d]=ds.split('-').map(Number);return `${d} ${MONTHS_L[m-1]} ${y}`};
+const dowOf=ds=>{const [y,m,d]=ds.split('-').map(Number);return DOWS[new Date(Date.UTC(y,m-1,d)).getUTCDay()]};
+function dayLabel(ds){const k=todayNum()-dayNum(ds); if(k===0)return 'Bugün'; if(k===1)return 'Dün'; if(k===2)return '2 gün önce'; if(k===3)return '3 gün önce'; if(k===-1)return 'Yarın'; return fullDate(ds)}
+function dayHeader(ds){const lab=dayLabel(ds), full=fullDate(ds); return `<div class="dayh"><span>${lab}</span><small>${lab===full?dowOf(ds):full+' · '+dowOf(ds)}</small></div>`}
+const dateStrFromTs=t=>{const n=new Date(t);return `${n.getFullYear()}-${pad2(n.getMonth()+1)}-${pad2(n.getDate())}`};
+
+/* =====================  ANA SAYFA: SON MAÇLAR  ===================== */
+const MAJOR_NAMES=new Set(['İngiltere · Premier Lig','İspanya · La Liga','İtalya · Serie A','Almanya · Bundesliga','Fransa · Ligue 1','Türkiye · Süper Lig','Hollanda · Eredivisie','Portekiz · Primeira Liga','İngiltere · FA Cup','İspanya · Copa del Rey','Türkiye · Türkiye Kupası','İngiltere · Championship']);
+const isMajor=n=>/^UEFA /.test(n)||MAJOR_NAMES.has(n)||/^Milli · (FIFA World Cup|UEFA|Copa Am|African Cup of Nations$|AFC Asian Cup|Gold Cup)/.test(n);
+let POOL=null, MAXDATE='';
+function recentPool(){
+  if(POOL) return POOL;
+  const today=dateStrFromTs(Date.now()); let mx='';
+  for(const k in DB.cs) for(const r of DB.cs[k]) if(r[0]<=today && r[0]>mx) mx=r[0];
+  MAXDATE=mx; const cut=dateStrFromTs((dayNum(mx)-240)*DAYMS+12*36e5);
+  POOL=[]; for(const k in DB.cs) for(const r of DB.cs[k]) if(r[0]>=cut && r[0]<=today) POOL.push(r);
+  POOL.sort((a,b)=>a[0]<b[0]?1:a[0]>b[0]?-1:0); return POOL;
+}
+function modeBar(){
+  return `<div class="bar" style="margin-bottom:0"><button class="chip ${V.mode==='recent'?'on':''}" data-mode="recent">Son maçlar</button><button class="chip ${V.mode==='browse'?'on':''}" data-mode="browse">Turnuvalara göz at</button></div>`;
+}
+function viewMatches(){ return V.mode==='browse' ? viewBrowse() : viewRecent(); }
+function viewRecent(){
+  const pool=recentPool(), tc=THEME_COMP[theme];
+  const f=V.scope==='all'?pool:pool.filter(r=>isMajor(compName(r[5])));
+  const byDay=new Map(); for(const r of f){ if(!byDay.has(r[0])) byDay.set(r[0],[]); byDay.get(r[0]).push(r) }
+  const days=[...byDay.keys()], show=days.slice(0,V.days);
+  let html='';
+  for(const d of show){
+    const rows=byDay.get(d).slice().sort((a,b)=>{const an=compName(a[5]),bn=compName(b[5]); const at=an===tc?0:/^UEFA/.test(an)?1:2, bt=bn===tc?0:/^UEFA/.test(bn)?1:2; return at-bt||an.localeCompare(bn,'tr')});
+    html+=dayHeader(d)+rows.map(m=>row(m)).join('');
+  }
+  const stale=todayNum()-dayNum(MAXDATE)>3;
+  $("#view").innerHTML=modeBar()+`<div class="bar" style="margin-top:10px"><button class="chip ${V.scope==='major'?'on':''}" data-scope="major">Seçkin turnuvalar</button><button class="chip ${V.scope==='all'?'on':''}" data-scope="all">Tüm turnuvalar</button></div>`+
+    (stale?`<div class="notice"><b>Not:</b> Açık veri kaynakları en son <b>${fullDate(MAXDATE)}</b> tarihine kadar güncel. Daha yeni maçlar için verinin yenilenmesi ya da canlı bir veri sağlayıcı gerekir.</div>`:'')+
+    (html||'<div class="empty">Gösterilecek maç yok.</div>')+
+    (days.length>V.days?`<button class="more" id="moreDays">Daha eski günler</button>`:'');
+}
+
+/* =====================  PROFİL  ===================== */
+function avatarHTML(p,size){
+  const s=`width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px;`;
+  if(p&&typeof p.av==='string'&&p.av.length<70000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p.av)) return `<div class="avatar" style="${s}"><img alt="" src="${p.av}"></div>`;
+  const n=(p&&(p.name||p.nick||(p.id||'').replace('TRB-','')))||'?'; return `<div class="avatar" style="${s}background:${hue(n)}">${esc(init(n))}</div>`;
+}
+const PERSON='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>';
+function paintProfBtn(){ const b=$("#profBtn"); if(b) b.innerHTML=S.profile?avatarHTML(S.profile,34):PERSON }
+const NICK_RE=/^[a-z0-9_]{3,20}$/, ID_RE=/^TRB-[A-Z2-9]{6}$/;
+function genId(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const b=crypto.getRandomValues(new Uint8Array(6));let s='';for(const x of b)s+=A[x%A.length];return 'TRB-'+s}
+const b64e=str=>btoa(unescape(encodeURIComponent(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))};
+function myCode(){
+  const p=S.profile; if(!p) return '';
+  const ids=Object.keys(S.logged).filter(id=>S.meta[id]).sort((a,b)=>S.logged[b]-S.logged[a]).slice(0,150);
+  const r=ids.map(id=>[S.ratings[id]||0,S.logged[id],S.meta[id]]);
+  return 'TRB1.'+b64e(JSON.stringify({v:1,id:p.id,nick:p.nick,name:p.name,bio:p.bio||'',fav:p.fav||'',av:p.av||'',r}));
+}
+const isInt=(x,lo,hi)=>Number.isInteger(x)&&x>=lo&&x<=hi;
+function parseCode(txt){
+  try{
+    const t=txt.trim(); if(!t.startsWith('TRB1.')) return null;
+    const o=JSON.parse(b64d(t.slice(5)));
+    if(!o||o.v!==1||!ID_RE.test(o.id)||!NICK_RE.test(o.nick)) return null;
+    const f={id:o.id,nick:o.nick,name:String(o.name||'').slice(0,40),bio:String(o.bio||'').slice(0,200),fav:String(o.fav||'').slice(0,60),
+      av:(typeof o.av==='string'&&o.av.length<70000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(o.av))?o.av:'',r:[],pending:false,at:Date.now()};
+    const nT=IDX.teams.length,nC=IDX.comps.length;
+    for(const e of (Array.isArray(o.r)?o.r.slice(0,150):[])){
+      if(!Array.isArray(e)||e.length!==3) continue; const [rt,ts,m]=e;
+      if(typeof rt!=='number'||rt<0||rt>5||!Number.isFinite(ts)||!Array.isArray(m)||m.length!==7) continue;
+      if(typeof m[0]!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(m[0])||!isInt(m[1],0,nT-1)||!isInt(m[2],0,nT-1)||!isInt(m[3],0,99)||!isInt(m[4],0,99)||!isInt(m[5],0,nC-1)||typeof m[6]!=='string') continue;
+      f.r.push([rt,ts,[m[0],m[1],m[2],m[3],m[4],m[5],m[6].slice(0,120)]]);
+    }
+    return f;
+  }catch(e){return null}
+}
+let FR={};
+function buildFR(){FR={}; for(const f of S.friends) for(const [r,t,m] of (f.r||[])) if(r>0){const id=mid(m);(FR[id]=FR[id]||[]).push({f,r})}}
+function friendChips(id){const a=FR[id]; if(!a) return ''; return `<span class="fr">${a.slice(0,3).map(x=>`<span title="${esc(x.f.name||('@'+x.f.nick))}: ${x.r} ★">${avatarHTML(x.f,20)}</span>`).join('')}</span>`}
+function copyText(txt,btn){
+  const done=()=>{if(btn){const o=btn.textContent;btn.textContent='Kopyalandı';setTimeout(()=>btn.textContent=o,1200)}};
+  const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}ta.remove()};
+  if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(txt).then(done,fb); else fb();
+}
+function viewProfile(){
+  if(V.friend!=null && S.friends[V.friend]) return viewFriend(S.friends[V.friend]);
+  if(!S.profile||V.pedit) return viewProfileForm();
+  const p=S.profile, ratings=Object.values(S.ratings), avg=ratings.length?ratings.reduce((a,b)=>a+b,0)/ratings.length:0;
+  const stats={w:Object.values(S.watched).filter(Boolean).length,r:ratings.length,avg,n:Object.values(S.reviews).reduce((a,x)=>a+x.length,0),l:Object.values(S.liked).filter(Boolean).length};
+  const recent=Object.keys(S.logged).filter(id=>S.meta[id]).sort((a,b)=>S.logged[b]-S.logged[a]).slice(0,5);
+  $("#view").innerHTML=`
+    <div class="pcard">${avatarHTML(p,96)}<div><h2>${esc(p.name)}</h2><div class="nick">@${esc(p.nick)}${p.fav?' · ❤ '+esc(p.fav):''}</div>
+      <span class="pid">ID <code>${esc(p.id)}</code><button id="copyid">Kopyala</button></span>${p.bio?`<p>${esc(p.bio)}</p>`:''}</div>
+      <button class="btn ghost sm" id="pedit" style="margin-left:auto">Profili düzenle</button></div>
+    <div class="stats"><div><b>${stats.w}</b>izlenen</div><div><b>${stats.r}</b>puanlanan</div><div><b>${stats.r?stats.avg.toFixed(1):'–'}</b>ort. puan</div><div><b>${stats.n}</b>not</div><div><b>${stats.l}</b>beğeni</div></div>
+    <h2 class="sec"><span>Son hareketlerim</span></h2>${recent.map(id=>row(S.meta[id])).join('')||'<div class="empty">Henüz bir maç eklemedin.</div>'}
+    <h2 class="sec"><span>Arkadaşlar</span><span>${S.friends.length}</span></h2>
+    <div class="bar" style="margin-top:6px"><input class="fin" id="fadd" style="flex:1;min-width:220px" placeholder="Arkadaş ID'si (TRB-XXXXXX), @kullanıcıadı ya da profil kodu" autocomplete="off"><button class="btn" id="fbtn">Ekle</button></div>
+    <div class="ferr" id="ferr"></div>
+    <div class="notice"><b>Nasıl çalışır?</b> Bu sürümde sunucu olmadığı için ID ya da kullanıcı adıyla eklediğin arkadaş “beklemede” görünür. Arkadaşın profil sayfasındaki <b>Profil kodu</b>'nu sana gönderip yukarıdaki kutuya yapıştırırsan fotoğrafı, adı ve son puanları gelir. Seninkini de aşağıdan kopyalayıp ona gönderebilirsin.</div>
+    ${S.friends.map((f,i)=>`<div class="friend">${avatarHTML(f,44)}<div class="fi"><b>${esc(f.name||(f.nick?'@'+f.nick:f.id))}</b><small>${esc(f.name?[f.nick&&'@'+f.nick,f.id].filter(Boolean).join(' · '):(f.nick&&f.id?f.id:''))}</small></div>
+      <span class="pill ${f.pending?'':'ok'}">${f.pending?'Beklemede (kod gerekli)':(f.r||[]).length+' puan'}</span>
+      ${f.pending?'':`<button class="btn ghost sm" data-fopen="${i}">Aç</button>`}<button class="btn danger sm" data-fdel="${i}">Sil</button></div>`).join('')||'<div class="empty">Henüz arkadaşın yok.</div>'}
+    <h2 class="sec"><span>Profil kodum</span></h2>
+    <textarea class="code" id="mycode" readonly>${esc(myCode())}</textarea>
+    <div class="row" style="margin-top:10px"><button class="btn sm" id="copycode">Kodu kopyala</button></div>`;
+}
+function viewProfileForm(){
+  const p=S.profile||{}, creating=!S.profile;
+  if(!V.pdraft||V.pdraft.__for!==(p.id||'new')) V.pdraft={av:p.av||'',__for:p.id||'new'};
+  $("#view").innerHTML=`<h2 class="sec"><span>${creating?'Profilini oluştur':'Profili düzenle'}</span></h2>
+    <div class="form">
+      <div class="avrow"><div id="avprev">${avatarHTML({av:V.pdraft.av,name:p.name},96)}</div>
+        <div><button class="btn sm" id="pickAv" type="button">Fotoğraf seç</button> <button class="btn ghost sm" id="rmAv" type="button">Kaldır</button>
+        <input type="file" id="avfile" accept="image/*" hidden><div style="color:var(--muted);font-size:12.5px;margin-top:6px">Fotoğraf cihazında 160×160'a küçültülür.</div></div></div>
+      <div><label for="pname">Görünen ad</label><input type="text" id="pname" maxlength="40" value="${esc(p.name||'')}" placeholder="Adın"></div>
+      <div><label for="pnick">Kullanıcı adı</label><input type="text" id="pnick" maxlength="20" value="${esc(p.nick||'')}" placeholder="kucuk_harf_rakam_alt_cizgi" autocapitalize="off"></div>
+      <div><label for="pbio">Hakkında</label><textarea id="pbio" rows="3" maxlength="200" placeholder="Tuttuğun takım, favori maçın…">${esc(p.bio||'')}</textarea></div>
+      <div style="position:relative"><label for="pfav">Tuttuğun takım</label><input type="text" id="pfav" maxlength="60" value="${esc(p.fav||'')}" placeholder="Takım ara…" autocomplete="off"><div class="dd" id="ddfav" hidden></div></div>
+      <div class="ferr" id="perr"></div>
+      <div class="row"><button class="btn" id="psave">${creating?'Profili oluştur':'Kaydet'}</button>${creating?'':'<button class="btn ghost" id="pcancel">Vazgeç</button>'}</div>
+      ${creating?'<div class="notice">Profil ID\'n otomatik oluşturulur ve arkadaş eklemek için kullanılır. Bilgilerin yalnızca bu tarayıcıda saklanır.</div>':''}
+    </div>`;
+  hookSearch($("#pfav"),$("#ddfav"),id=>{$("#pfav").value=NAMES[id]});
+  $("#pname").addEventListener('input',()=>{$("#avprev").innerHTML=avatarHTML({av:V.pdraft.av,name:$("#pname").value},96)});
+}
+function saveProfile(){
+  const name=$("#pname").value.trim(), nick=$("#pnick").value.trim().toLowerCase().replace(/^@/,''), bio=$("#pbio").value.trim(), fav=$("#pfav").value.trim();
+  const err=m=>{$("#perr").textContent=m};
+  if(!name) return err('Bir görünen ad yaz.');
+  if(!NICK_RE.test(nick)) return err('Kullanıcı adı 3–20 karakter olmalı: küçük harf, rakam ve alt çizgi.');
+  S.profile={id:(S.profile&&S.profile.id)||genId(),name,nick,bio:bio.slice(0,200),fav,av:V.pdraft.av||''};
+  save(); V.pedit=false; V.pdraft={}; paintProfBtn(); render();
+}
+function addFriend(){
+  const inp=$("#fadd"), txt=inp.value.trim(), err=m=>{$("#ferr").textContent=m};
+  if(!txt) return err('ID, kullanıcı adı ya da profil kodu yaz.');
+  if(!S.profile) return err('Önce kendi profilini oluştur.');
+  if(txt.startsWith('TRB1.')){
+    const f=parseCode(txt); if(!f) return err('Bu profil kodu geçersiz ya da bozuk.');
+    if(f.id===S.profile.id) return err('Bu senin kendi kodun.');
+    const i=S.friends.findIndex(x=>x.id===f.id||(x.nick&&x.nick===f.nick));
+    if(i>=0) S.friends[i]=f; else S.friends.push(f);
+  } else {
+    const idc=txt.toUpperCase(), nickc=txt.toLowerCase().replace(/^@/,'');
+    let f;
+    if(ID_RE.test(idc)){ if(idc===S.profile.id) return err('Bu senin kendi ID\'n.'); if(S.friends.some(x=>x.id===idc)) return err('Bu arkadaş zaten ekli.'); f={id:idc,nick:'',name:'',bio:'',fav:'',av:'',r:[],pending:true,at:Date.now()}; }
+    else if(NICK_RE.test(nickc)){ if(nickc===S.profile.nick) return err('Bu senin kendi kullanıcı adın.'); if(S.friends.some(x=>x.nick===nickc)) return err('Bu arkadaş zaten ekli.'); f={id:'',nick:nickc,name:'',bio:'',fav:'',av:'',r:[],pending:true,at:Date.now()}; }
+    else return err('Geçerli bir ID (TRB-XXXXXX), kullanıcı adı ya da profil kodu yaz.');
+    S.friends.push(f);
+  }
+  save(); buildFR(); render();
+}
+function viewFriend(f){
+  const rs=(f.r||[]).slice().sort((a,b)=>b[1]-a[1]), rated=rs.filter(x=>x[0]>0), avg=rated.length?rated.reduce((a,x)=>a+x[0],0)/rated.length:0;
+  let html='',last='';
+  for(const [r,t,m] of rs){const ds=dateStrFromTs(t); if(ds!==last){html+=dayHeader(ds);last=ds} html+=row(m,undefined,r)}
+  $("#view").innerHTML=`<div class="bar" style="margin-bottom:0"><button class="chip" id="fback">← Profilim</button></div>
+    <div class="pcard">${avatarHTML(f,88)}<div><h2>${esc(f.name||('@'+f.nick))}</h2><div class="nick">@${esc(f.nick)}${f.fav?' · ❤ '+esc(f.fav):''}</div><span class="pid">ID <code>${esc(f.id)}</code></span>${f.bio?`<p>${esc(f.bio)}</p>`:''}</div></div>
+    <div class="stats"><div><b>${rs.length}</b>kayıtlı maç</div><div><b>${rated.length}</b>puanlanan</div><div><b>${rated.length?avg.toFixed(1):'–'}</b>ort. puan</div></div>
+    <h2 class="sec"><span>${esc(f.name||f.nick)} son hareketler</span></h2>${html||'<div class="empty">Bu arkadaşın koduna henüz maç eklenmemiş.</div>'}
+    <div class="notice">Bu liste arkadaşının son paylaştığı koddaki 150 hareketle sınırlı. Güncellemek için yeni bir kod istemen gerekir.</div>`;
+}
+function feedClick(e){
+  const t=e.target;
+  const md=t.closest('[data-mode]'); if(md){V.mode=md.dataset.mode;render();return true}
+  const sc=t.closest('[data-scope]'); if(sc){V.scope=sc.dataset.scope;V.days=7;render();return true}
+  if(t.id==='moreDays'){V.days+=7;render();return true}
+  return false;
+}
+function profileClick(e){
+  const t=e.target;
+  if(feedClick(e)) return true;
+  if(t.closest('#profBtn')){tab='profile';V.view='matches';V.friend=null;V.pedit=false;render();return true}
+  if(t.id==='pickAv'){$('#avfile').click();return true}
+  if(t.id==='rmAv'){V.pdraft.av='';$("#avprev").innerHTML=avatarHTML({av:'',name:$("#pname").value},96);return true}
+  if(t.id==='psave'){saveProfile();return true}
+  if(t.id==='pedit'){V.pedit=true;V.pdraft=null;render();return true}
+  if(t.id==='pcancel'){V.pedit=false;render();return true}
+  if(t.id==='copyid'){copyText(S.profile.id,t);return true}
+  if(t.id==='copycode'){copyText($('#mycode').value,t);return true}
+  if(t.id==='fbtn'){addFriend();return true}
+  if(t.id==='fback'){V.friend=null;render();return true}
+  const fo=t.closest('[data-fopen]'); if(fo){V.friend=+fo.dataset.fopen;render();window.scrollTo(0,0);return true}
+  const fd=t.closest('[data-fdel]'); if(fd){if(confirm('Arkadaş listeden silinsin mi?')){S.friends.splice(+fd.dataset.fdel,1);buildFR();save();render()}return true}
+  return false;
+}
+document.addEventListener('change',e=>{
+  if(e.target.id!=='avfile') return; const f=e.target.files[0]; if(!f||!/^image\//.test(f.type)) return;
+  const rd=new FileReader(); rd.onload=()=>{const im=new Image(); im.onload=()=>{
+    const c=document.createElement('canvas'); c.width=c.height=160; const x=c.getContext('2d'); const sz=Math.min(im.width,im.height);
+    x.fillStyle='#000'; x.fillRect(0,0,160,160); x.drawImage(im,(im.width-sz)/2,(im.height-sz)/2,sz,sz,0,0,160,160);
+    V.pdraft.av=c.toDataURL('image/jpeg',.82); $("#avprev").innerHTML=avatarHTML({av:V.pdraft.av,name:$("#pname").value},96)}; im.src=rd.result}; rd.readAsDataURL(f);
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.id==='fadd'){e.preventDefault();addFriend()} });
+
+/* =====================  OLAYLAR  ===================== */
+document.addEventListener("click",e=>{
+  const t=e.target;
+  if(profileClick(e)) return;
+  const th=t.closest("#themes button"); if(th){setTheme(th.dataset.theme,true);return}
+  const tb=t.closest("nav button"); if(tb){tab=tb.dataset.tab;V.view='matches';V.friend=null;V.pedit=false;render();return}
+  if(t.closest("#logo")){tab='matches';V.view='matches';V.mode='recent';V.friend=null;V.pedit=false;render();return}
+  if(t.closest("[data-close]")||t===$("#ov")){closeModal();return}
+  const act=t.closest("[data-act]");
+  if(act){
+    const host=act.closest("[data-id]"); const id=host.dataset.id; const k=act.dataset.act==="watch"?"watched":"liked";
+    S[k][id]=!S[k][id]; if(S[k][id]) touch(id); save(); act.classList.toggle("on",S[k][id]); e.stopPropagation(); return;
+  }
+  if(t.id==="more"){V.shown+=60;render();return}
+  if(t.id==="clrOpp"){V.opp=null;V.shown=60;render();return}
+  const rate=t.closest("#rate");
+  if(rate){ const st=t.closest(".st"); if(!st) return; const id=rate.closest("[data-id]").dataset.id;
+    const idx=[...rate.querySelectorAll(".st")].indexOf(st), r=st.getBoundingClientRect(), v=idx+((e.clientX-r.left)<r.width/2?0.5:1);
+    S.ratings[id]=v; S.watched[id]=true; touch(id); save(); rate.innerHTML=starsHTML(v,"lg"); return; }
+  if(t.id==="clr"){const id=t.closest("[data-id]").dataset.id;delete S.ratings[id];save();$("#rate").innerHTML=starsHTML(0,"lg");return}
+  if(t.id==="post"){
+    const id=t.closest("[data-id]").dataset.id, txt=$("#rtext").value.trim(), mo=$("#motm").value.trim();
+    if(mo) S.motm[id]=mo; else delete S.motm[id];
+    if(txt)(S.reviews[id]=S.reviews[id]||[]).unshift({text:txt,t:Date.now()});
+    S.watched[id]=true; touch(id); save(); openModal(id); return;
+  }
+  const item=t.closest(".mrow"); if(item) openModal(item.dataset.id);
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.id==="selComp"){V.comp=+t.value;V.season=(IDX.compSeasons[V.comp]||[])[0];render()}
+  else if(t.id==="selSeason"){V.season=t.value;render()}
+  else if(t.id==="tComp"){V.tcomp=t.value;V.shown=60;render()}
+  else if(t.id==="tSeason"){V.tseason=t.value;V.shown=60;render()}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+function openTeam(id){V.friend=null;V.pedit=false;V.team=id;V.opp=null;V.tcomp='all';V.tseason='all';V.shown=60;V.view='team';tab='matches';render();window.scrollTo(0,0)}
+document.addEventListener("focusin",e=>{ if(e.target.id==="oppq"&&!e.target._h){e.target._h=1;hookSearch(e.target,$("#dd2"),id=>{V.opp=id;V.shown=60;render()})} });
+
+function setTheme(k,user){
+  theme=k; document.body.dataset.theme=k;
+  document.querySelectorAll("#themes button").forEach(b=>b.classList.toggle("on",b.dataset.theme===k));
+  $("#heroTag").textContent=THEME_COMP[k];
+  if(IDX){if(user)V.mode='browse';V.comp=COMP_ID[THEME_COMP[k]];V.season=(IDX.compSeasons[V.comp]||[])[0];V.view='matches';tab='matches';render()}
+}
+(async function boot(){
+  try{ await decodeData(); }catch(e){
+    $("#view").innerHTML='<div class="notice err"><b>Veri açılamadı.</b> Tarayıcın güncel değil olabilir; Chrome, Edge, Firefox veya güncel Safari kullan. ('+esc(e.message)+')</div>';return}
+  NAMES=IDX.teams.map(t=>t[1]); FOLDED=NAMES.map(fold); IDX.comps.forEach((n,i)=>COMP_ID[n]=i);
+  const total=IDX.teams.reduce((a,t)=>a+t[2],0)/2;
+  const BUILT='@@BUILT@@';
+  $("#foot").innerHTML=`Tribün · ${IDX.teams.length.toLocaleString('tr')} takım, yaklaşık ${Math.round(total/1000)} bin maç. Hazırlık maçları dahil değil. Son derleme: ${BUILT}.<br>Veri: openfootball, footballcsv, football-data.co.uk, martj42/international_results (CC0). Bağımsız bir proje; UEFA ile bağlantısı yoktur.`;
+  hookSearch($("#q"),$("#dd"),openTeam);
+  buildFR(); paintProfBtn();
+  setTheme(theme);
+})();
+</script>
+</body>
+</html>
