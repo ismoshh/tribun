@@ -244,6 +244,9 @@ async function viewBrowse(){
   for(const m of rows){const g=uefa?(m[6]||'').replace(/ \| Leg \d/,'').replace(/ · Leg \d/,''):m[0].slice(0,7); if(g!==last){html+=`<h2 class="sec"><span>${esc(uefa?g||'—':MONTHS[+g.slice(5)-1]+' '+g.slice(0,4))}</span></h2>`;last=g} html+=row(m)}
   $("#list").innerHTML=`<h2 class="sec"><span>${compName(V.comp)} · ${V.season}</span><span>${rows.length} maç</span></h2>`+(html||'<div class="empty">Maç yok.</div>');
 }
+const CAL_STYLE={};
+function calStyle(c){ if(CAL_STYLE[c]===undefined){const s=IDX.compSeasons[c]; CAL_STYLE[c]=!!(s&&s.length&&/^\d{4}$/.test(s[0]))} return CAL_STYLE[c] }
+function seasonOf(m){ const y=+m[0].slice(0,4); if(calStyle(m[5])) return String(y); const a=+m[0].slice(5,7)>=7?y:y-1; return a+'/'+(a+1) }
 async function viewTeam(){
   const id=V.team; $("#view").innerHTML='<div class="spin">Yükleniyor…</div>';
   const all=(DB.team[id]||[]).slice().sort((a,b)=>a[0]<b[0]?1:-1);
@@ -251,8 +254,7 @@ async function viewTeam(){
   if(V.opp!=null) rows=rows.filter(m=>m[1]===V.opp||m[2]===V.opp);
   const compsIn=[...new Set(rows.map(m=>m[5]))].sort((a,b)=>compName(a).localeCompare(compName(b),'tr'));
   if(V.tcomp!=='all') rows=rows.filter(m=>m[5]==V.tcomp);
-  const seasonOf=m=>m[0].slice(0,4);
-  const years=[...new Set(rows.map(seasonOf))].sort().reverse();
+  const years=[...new Set(rows.map(seasonOf))].sort((a,b)=>parseInt(b)-parseInt(a));
   if(V.tseason!=='all') rows=rows.filter(m=>seasonOf(m)===V.tseason);
   let w=0,d=0,l=0,gf=0,ga=0; for(const m of rows){const f=m[1]===id?m[3]:m[4],a=m[1]===id?m[4]:m[3];gf+=f;ga+=a;f>a?w++:f<a?l++:d++}
   const t=IDX.teams[id];
@@ -262,7 +264,7 @@ async function viewTeam(){
       <div class="searchbox" style="max-width:260px"><input id="oppq" placeholder="${V.opp!=null?esc(nm(V.opp)):'Rakip seç (ör. Arsenal)'}" autocomplete="off"><div class="dd" id="dd2" hidden></div></div>
       ${V.opp!=null?`<button class="chip on" id="clrOpp">✕ ${esc(nm(V.opp))}</button>`:''}
       <select id="tComp"><option value="all">Tüm turnuvalar</option>${compsIn.map(c=>`<option value="${c}" ${V.tcomp==c?'selected':''}>${esc(compName(c))}</option>`).join('')}</select>
-      <select id="tSeason"><option value="all">Tüm yıllar</option>${years.map(y=>`<option ${V.tseason===y?'selected':''}>${y}</option>`).join('')}</select>
+      <select id="tSeason"><option value="all">Tüm sezonlar</option>${years.map(y=>`<option value="${y}" ${V.tseason===y?'selected':''}>${y} sezonu</option>`).join('')}</select>
     </div>
     <div class="sum"><div><b>${rows.length}</b>maç</div><div><b>${w}</b>galibiyet</div><div><b>${d}</b>beraberlik</div><div><b>${l}</b>mağlubiyet</div><div><b>${gf}–${ga}</b>averaj</div></div>
     <h2 class="sec"><span>${V.opp!=null?esc(t[1])+' – '+esc(nm(V.opp)):'Maçlar'}</span><span>yeniden eskiye</span></h2>
