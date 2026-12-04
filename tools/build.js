@@ -175,6 +175,13 @@ if (fs.existsSync(INT)) {
   }
 }
 
+/* ---------- 5) Canlı veri (football-data.org, fetch_live.js çıktısı) – açık veriyi geçersiz kılar ---------- */
+const LIVE = path.join(DL,'live.json');
+if (fs.existsSync(LIVE)) {
+  let n = 0; try { for (const r of JSON.parse(fs.readFileSync(LIVE,'utf8'))) { add(r.date, teamKey(r.home), teamKey(r.away), r.hs, r.as, compId(r.comp), r.stage||'', 5, r.season); n++; } } catch(e) { console.error('live.json okunamadı:', e.message); }
+  console.log('canlı veri satırı:', n);
+}
+
 /* ---------- çıktı ---------- */
 const teamIds = new Map(); const teams = [];
 const tid = k => { if(!teamIds.has(k)){ teamIds.set(k, teams.length); teams.push({k, n:0, y0:9999, y1:0}) } return teamIds.get(k) };

@@ -38,6 +38,11 @@ jobs:
           clone openfootball/italy italy
           clone openfootball/france france
           clone martj42/international_results international_results
+      - name: Güncel maçları çek (football-data.org)
+        continue-on-error: true      # API hatası olursa açık veriyle devam edilir
+        env:
+          FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
+        run: node tools/fetch_live.js dl/live.json
       - name: Veriyi derle
         run: node tools/build.js dl out
       - name: Tek dosya HTML üret
