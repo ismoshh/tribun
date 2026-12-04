@@ -1,6 +1,6 @@
 // build.js çıktısını (data/ parçaları) tek bir HTML'e gömer.  Kullanım: node pack.js <out_dizini> <hedef.html>
 const fs=require('fs'),zlib=require('zlib'),path=require('path');
-const D=path.join(process.argv[2],'data'), TARGET=process.argv[3];
+const D=path.resolve(process.argv[2],'data'), TARGET=path.resolve(process.argv[3]);
 global.window={}; require(path.join(D,'index.js')); const I=window.__INDEX;
 const stages=[],stIdx={},seasons=[],seIdx={}; const si=(s,a,m)=>{if(m[s]==null){m[s]=a.length;a.push(s)}return m[s]};
 const lines=[];
