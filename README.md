@@ -5,7 +5,7 @@ Maçlara puan ver, not yaz, takım ve rakip seçip geçmiş karşılaşmalara ba
 
 ## Nasıl güncellenir?
 
-`.github/workflows/update.yml` her gün otomatik çalışır:
+`.github/workflows/update.yml` 8 saatte bir otomatik çalışır:
 
 1. Açık (CC0) veri depolarını indirir (openfootball, footballcsv, football-data.co.uk önbelleği, martj42/international_results).
 2. `tools/fetch_live.js` ile football-data.org'dan (ücretsiz plan) güncel sezonun biten maçlarını çeker. Anahtar, depo ayarlarında `FOOTBALL_DATA_TOKEN` gizli değişkeni olarak durur. Çekim başarısız olursa derleme açık veriyle devam eder.
