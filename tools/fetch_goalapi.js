@@ -26,19 +26,20 @@ async function all(path){
   return out;
 }
 const pick = (o, ...ks) => { for (const k of ks){ const v = k.split('.').reduce((x,p)=>x==null?x:x[p], o); if (v !== undefined && v !== null) return v; } };
+// Alan adları dokümanda yok: anahtar adından bulunur (ör. homeTeamName, homeScore/homeGoals...).
+function findKey(m, re, bad){ return Object.keys(m).find(k => re.test(k) && !(bad && bad.test(k)) && m[k] !== null && m[k] !== '' && !isNaN(+m[k])); }
+const NOT_FT = /half|ht|pen|extra|et$|agg|1st|2nd|first|second/i;
 function mapMatch(m, name, label, minDate){
-  const home = pick(m,'homeTeam.name','home.name','homeTeamName','home_team','homeTeam'), away = pick(m,'awayTeam.name','away.name','awayTeamName','away_team','awayTeam');
-  const hs = pick(m,'score.fullTime.home','score.fulltime.home','homeScore','scores.home','score.home','goals.home','homeGoals','home_score');
-  const as = pick(m,'score.fullTime.away','score.fulltime.away','awayScore','scores.away','score.away','goals.away','awayGoals','away_score');
-  const d = String(pick(m,'kickoffUtc','matchDate','date','utcDate') || '').slice(0,10);
-  const st = String(pick(m,'status','statusShort','state') || '').toUpperCase();
+  const home = pick(m,'homeTeamName','homeTeam.name','home.name'), away = pick(m,'awayTeamName','awayTeam.name','away.name');
+  const hk = findKey(m, /^home.*(score|goal)|^(score|goals?).*home|^ft.*home|^home.*ft/i, NOT_FT), ak = findKey(m, /^away.*(score|goal)|^(score|goals?).*away|^ft.*away|^away.*ft/i, NOT_FT);
+  const d = String(pick(m,'kickoffUtc','matchDate') || '').slice(0,10);
   if (typeof home !== 'string' || typeof away !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(d) || d < minDate) return null;
-  if (!Number.isInteger(+hs) || !Number.isInteger(+as) || hs === null || as === null) return null;
-  if (st && !/FIN|FT|ENDED|COMPLET|AET|PEN/.test(st)) return null;
-  const round = String(pick(m,'round','matchday','week','roundName') || '');
-  const n = (round.match(/(\d+)\s*$/) || [])[1];
-  const stage = /^UEFA /.test(name) ? (n ? 'league stage · Matchday ' + n : round.toLowerCase()) : (n ? n + '. hafta' : round);
-  return { date: d, home, away, hs: +hs, as: +as, comp: name, stage, season: label };
+  if (String(m.leagueYear || '').slice(0,4) !== label.slice(0,4)) return null;
+  if (String(m.matchStatus || '').toUpperCase() !== 'FINISHED' || !hk || !ak) return null;
+  const rk = Object.keys(m).find(k => /round|matchday|week/i.test(k) && m[k] != null && m[k] !== '');
+  const round = rk ? String(m[rk]) : '', n = (round.match(/(\d+)\s*$/) || [])[1];
+  const stage = /^UEFA /.test(name) ? (n ? 'league stage · Matchday ' + n : '') : (n ? n + '. hafta' : '');
+  return { date: d, home, away, hs: +m[hk], as: +m[ak], comp: name, stage, season: label };
 }
 async function main(){
   if (!TOKEN){ fs.writeFileSync(OUT,'[]'); console.log('GOAL_API_TOKEN yok; atlandı.'); return; }
@@ -55,7 +56,7 @@ async function main(){
     if (!cands.length) continue;
     try {
       const res = await all(`/results/league/${cands[0].id}`);
-      if (res[0]) console.log(name, 'örnek maç:', JSON.stringify(res[0]).slice(0,500));
+      if (res[0]) console.log(name, 'alanlar:', Object.keys(res[0]).join(','), '| skor/tur alanları:', Object.keys(res[0]).filter(k=>/score|goal|round|week|ft|home|away/i.test(k)&&!/Id|Name|Logo/i.test(k)).map(k=>k+'='+res[0][k]).join(' '));
       const mapped = res.map(m => mapMatch(m, name, label, minDate)).filter(Boolean);
       rows.push(...mapped);
       console.log(`${name}: ${res.length} ham, ${mapped.length} eşlendi, en yeni ${mapped.map(x=>x.date).sort().pop() || '-'}`);
