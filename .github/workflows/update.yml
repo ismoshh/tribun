@@ -43,6 +43,11 @@ jobs:
         env:
           FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
         run: node tools/fetch_live.js dl/live.json
+      - name: Süper Lig ve Avrupa kupaları (API-Football)
+        continue-on-error: true
+        env:
+          API_FOOTBALL_TOKEN: ${{ secrets.API_FOOTBALL_TOKEN }}
+        run: node tools/fetch_apifootball.js dl/live2.json
       - name: Veriyi derle
         run: node tools/build.js dl out
       - name: Tek dosya HTML üret

@@ -176,10 +176,9 @@ if (fs.existsSync(INT)) {
 }
 
 /* ---------- 5) Canlı veri (football-data.org, fetch_live.js çıktısı) – açık veriyi geçersiz kılar ---------- */
-const LIVE = path.join(DL,'live.json');
-if (fs.existsSync(LIVE)) {
-  let n = 0; try { for (const r of JSON.parse(fs.readFileSync(LIVE,'utf8'))) { add(r.date, teamKey(r.home), teamKey(r.away), r.hs, r.as, compId(r.comp), r.stage||'', 5, r.season); n++; } } catch(e) { console.error('live.json okunamadı:', e.message); }
-  console.log('canlı veri satırı:', n);
+for (const LIVE of [path.join(DL,'live.json'), path.join(DL,'live2.json')]) if (fs.existsSync(LIVE)) {
+  let n = 0; try { for (const r of JSON.parse(fs.readFileSync(LIVE,'utf8'))) { add(r.date, teamKey(r.home), teamKey(r.away), r.hs, r.as, compId(r.comp), r.stage||'', 5, r.season); n++; } } catch(e) { console.error(LIVE+' okunamadı:', e.message); }
+  console.log('canlı veri satırı:', path.basename(LIVE), n);
 }
 
 /* ---------- çıktı ---------- */
