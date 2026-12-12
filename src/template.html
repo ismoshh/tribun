@@ -9,11 +9,14 @@
   :root{
     --font: "TwitterChirp", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --bg:#000; --panel:#0b0b0c; --panel2:#16181c; --line:#2f3336; --text:#e7e9ea; --muted:#71767b;
-    --accent:#3b82ff; --accent-soft:rgba(59,130,255,.15); --hero:#0b1f5c; --star:#ffd23f;
+    --accent:#ff6b00; --accent-soft:rgba(255,107,0,.16); --hero:#4a1d00; --star:#ffd23f; --onacc:#fff;
   }
-  body[data-theme="ucl"]{--accent:#3b82ff;--accent-soft:rgba(59,130,255,.15);--hero:#0b1f5c}
-  body[data-theme="uel"]{--accent:#ff7a1a;--accent-soft:rgba(255,122,26,.15);--hero:#4a2000}
-  body[data-theme="uecl"]{--accent:#22c55e;--accent-soft:rgba(34,197,94,.15);--hero:#05341b}
+  body[data-theme="sl"]{--accent:#ff6b00;--accent-soft:rgba(255,107,0,.16);--hero:#4a1d00}
+  body[data-theme="pl"]{--accent:#b266ff;--accent-soft:rgba(178,102,255,.16);--hero:#2b0b4a}
+  body[data-theme="ll"]{--accent:#ffc21a;--accent-soft:rgba(255,194,26,.16);--hero:#4a3600;--onacc:#111}
+  body[data-theme="bl"]{--accent:#e8222e;--accent-soft:rgba(232,34,46,.16);--hero:#4a0a0e}
+  body[data-theme="sa"]{--accent:#1d9bf0;--accent-soft:rgba(29,155,240,.16);--hero:#06304f}
+  body[data-theme="l1"]{--accent:#d4ff00;--accent-soft:rgba(212,255,0,.14);--hero:#2a3300;--onacc:#111}
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased}
   button,select,input,textarea{font-family:inherit;color:inherit}
@@ -52,7 +55,7 @@
   select{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14.5px;max-width:100%}
   select:focus{outline:2px solid var(--accent);border-color:transparent}
   .chip{border:1px solid var(--line);background:none;padding:6px 14px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted)}
-  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
   h2.sec{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:24px 0 8px;font-weight:700;border-bottom:1px solid var(--line);padding-bottom:8px;display:flex;justify-content:space-between}
   .notice{margin:14px 0;padding:12px 14px;border:1px solid var(--line);background:var(--panel2);border-radius:12px;color:var(--muted);font-size:13.5px;line-height:1.45}
   .notice b{color:var(--text)}
@@ -106,10 +109,10 @@
   .lbl{font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}
   textarea,input.t{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px;resize:vertical}
   textarea:focus,input.t:focus{outline:2px solid var(--accent);border-color:transparent}
-  .btn{background:var(--accent);border:0;color:#fff;font-weight:700;padding:10px 20px;border-radius:999px;font-size:15px}
+  .btn{background:var(--accent);border:0;color:var(--onacc);font-weight:700;padding:10px 20px;border-radius:999px;font-size:15px}
   .btn.ghost{background:none;border:1px solid var(--line)}
   .rev{padding:14px 0;border-top:1px solid var(--line);display:flex;gap:12px}
-  .av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;font-size:13px;background:var(--accent)}
+  .av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:var(--onacc);font-size:13px;background:var(--accent)}
   .rev .u{font-weight:700;font-size:14.5px}.rev .u small{color:var(--muted);font-weight:400;margin-left:6px}
   .rev p{margin:4px 0 0;font-size:15px;line-height:1.4;white-space:pre-wrap}
   .empty{color:var(--muted);padding:34px 0;text-align:center}
@@ -118,8 +121,15 @@
 
   .pbtn{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--panel2);padding:0;overflow:hidden;display:grid;place-items:center;color:var(--muted);flex:none}
   .pbtn:hover,.pbtn.on{border-color:var(--accent)}
+  .gbtn{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--panel2);padding:0;display:grid;place-items:center;color:var(--muted);flex:none}
+  .gbtn:hover,.gbtn.on{border-color:var(--accent);color:var(--text)}
+  .gbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+  .pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0 22px}
+  .pal{background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:14px;text-align:left;color:var(--text);font-weight:700;font-size:14.5px;display:flex;flex-direction:column;gap:10px}
+  .pal i{display:block;height:34px;border-radius:10px}
+  .pal.on{border-color:var(--accent);background:var(--accent-soft)}
   .pbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
-  .avatar{border-radius:50%;overflow:hidden;display:grid;place-items:center;font-weight:800;color:#fff;flex:none;background:var(--accent)}
+  .avatar{border-radius:50%;overflow:hidden;display:grid;place-items:center;font-weight:800;color:var(--onacc);flex:none;background:var(--accent)}
   .avatar img{width:100%;height:100%;object-fit:cover;display:block}
   .pcard{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin:24px 0 8px}
   .pcard h2{margin:0;font-size:26px;letter-spacing:-.5px}
@@ -127,7 +137,7 @@
   .pcard p{margin:8px 0 0;max-width:520px;line-height:1.4;white-space:pre-wrap}
   .pid{display:inline-flex;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 5px 4px 12px;font-size:13px;margin-top:8px}
   .pid code{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5px}
-  .pid button{border:0;background:var(--accent);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+  .pid button{border:0;background:var(--accent);color:var(--onacc);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
   .form{display:grid;gap:14px;max-width:520px;margin:18px 0}
   .form label{font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:700;display:block;margin-bottom:5px}
   .form input[type=text],.form textarea,.fin{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px}
@@ -151,7 +161,7 @@
   .top .wrap{flex-wrap:wrap;height:auto;padding-block:8px;gap:8px 10px}
   .logo{order:1}.logo span{display:none}
   .searchbox{order:2;flex:1 1 80px;min-width:0;max-width:none}
-  .themes{order:3}.themes button span{display:none}
+  .gbtn{order:3}
   .pbtn{order:4}.spacer{display:none}
   nav{order:5;flex:1 0 100%;justify-content:space-around;border-top:1px solid var(--line);padding-top:4px}
   nav button{padding:8px 7px;font-size:13.5px}
@@ -165,7 +175,7 @@
 }
 </style>
 </head>
-<body data-theme="ucl">
+<body data-theme="sl">
 
 <header class="top"><div class="wrap">
   <div class="logo" id="logo"><i></i><span>Tribün</span></div>
@@ -176,16 +186,12 @@
     <button data-tab="reviews">Notlar</button>
   </nav>
   <div class="spacer"></div>
-  <div class="themes" id="themes">
-    <button data-theme="ucl" class="on" title="Şampiyonlar Ligi"><i class="dot" style="background:#3b82ff"></i><span>ŞL</span></button>
-    <button data-theme="uel" title="Avrupa Ligi"><i class="dot" style="background:#ff7a1a"></i><span>AL</span></button>
-    <button data-theme="uecl" title="Konferans Ligi"><i class="dot" style="background:#22c55e"></i><span>KL</span></button>
-  </div>
+  <button class="gbtn" id="setBtn" title="Ayarlar" aria-label="Ayarlar"></button>
   <button class="pbtn" id="profBtn" title="Profil" aria-label="Profil"></button>
 </div></header>
 
 <section class="hero"><div class="wrap">
-  <div class="tag" id="heroTag">UEFA Şampiyonlar Ligi</div>
+  <div class="tag" id="heroTag">Futbol maç günlüğü</div>
   <h1>Tüm dönemlerin maçlarını puanla,<br>yorumla, günlüğüne ekle.</h1>
   <p id="heroP">Bir takım ara, rakibini seç ve geçmiş karşılaşmalarını oyla. Profilini oluştur, arkadaşlarını ekle.</p>
 </div></section>
@@ -217,8 +223,10 @@ let S={ratings:{},watched:{},liked:{},reviews:{},motm:{},logged:{},meta:{},profi
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let IDX=null, NAMES=[], FOLDED=[], COMP_ID={}, REG={};
-let theme="ucl", tab="matches";
-const THEME_COMP={ucl:"UEFA Şampiyonlar Ligi",uel:"UEFA Avrupa Ligi",uecl:"UEFA Konferans Ligi"};
+let theme="sl", tab="matches";
+const THEME_COMP="UEFA Şampiyonlar Ligi";
+const PALS=[["sl","Süper Lig","#ff6b00"],["pl","Premier Lig","#b266ff"],["ll","La Liga","#ffc21a"],["bl","Bundesliga","#e8222e"],["sa","Serie A","#1d9bf0"],["l1","Ligue 1","#d4ff00"]];
+const GEAR='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 const V={comp:null,season:null,team:null,opp:null,tcomp:'all',tseason:'all',shown:60,view:'matches',mode:'recent',days:7,scope:'major',friend:null,pedit:false,pdraft:{}};
 const nm=id=>NAMES[id]||'?';
 const mid=m=>`${m[0]}|${m[1]}|${m[2]}`;
@@ -249,7 +257,7 @@ function compOptions(sel){
   return `<optgroup label="UEFA">${o(uefa)}</optgroup><optgroup label="Ligler ve kupalar">${o(lig)}</optgroup><optgroup label="Milli takımlar">${o(nat)}</optgroup>`;
 }
 async function viewBrowse(){
-  if(V.comp==null){V.comp=COMP_ID[THEME_COMP[theme]]; V.season=(IDX.compSeasons[V.comp]||[])[0]}
+  if(V.comp==null){V.comp=COMP_ID[THEME_COMP]; V.season=(IDX.compSeasons[V.comp]||[])[0]}
   const seasons=IDX.compSeasons[V.comp]||[]; if(!seasons.includes(V.season)) V.season=seasons[0];
   $("#view").innerHTML=modeBar()+`<div class="bar"><select id="selComp">${compOptions(V.comp)}</select><select id="selSeason">${seasons.map(s=>`<option ${s===V.season?'selected':''}>${s}</option>`).join('')}</select></div>`+
     (/^UEFA (Avrupa|Konferans)/.test(compName(V.comp))?`<div class="notice"><b>Not:</b> Açık veri kaynaklarında ${esc(compName(V.comp))} yalnızca son sezonlar var. Eski UEFA Kupası maçları için tek tek ekleme yapılabilir (2000 finali eklendi).</div>`:'')+
@@ -296,9 +304,14 @@ function viewReviews(){
   const items=Object.keys(S.reviews).filter(id=>S.meta[id]).flatMap(id=>S.reviews[id].map(r=>({id,r}))).sort((a,b)=>b.r.t-a.r.t);
   $("#view").innerHTML=`<h2 class="sec"><span>Notlarım</span></h2>`+(items.map(({id,r})=>{const m=S.meta[id];return `<div class="rev"><div class="av">Sen</div><div><div class="u">${esc(nm(m[1]))} ${m[3]}–${m[4]} ${esc(nm(m[2]))}<small>${new Date(r.t).toLocaleDateString("tr-TR")} · ${esc(compName(m[5]))}</small></div>${S.ratings[id]?starsHTML(S.ratings[id]):''}<p>${esc(r.text)}</p></div></div>`}).join('')||'<div class="empty">Henüz not yazmadın.</div>');
 }
+function viewSettings(){
+  $("#view").innerHTML=`<h2 class="sec"><span>Ayarlar</span></h2><h3 style="margin:14px 0 0">Renk paleti</h3><div class="empty" style="text-align:left;padding:4px 0">Sitenin ana rengini seç. Sadece görünümü değiştirir, maçları etkilemez.</div><div class="pals">${PALS.map(([k,n,c])=>`<button class="pal ${k===theme?'on':''}" data-pal="${k}"><i style="background:${c}"></i>${n}</button>`).join('')}</div>`;
+}
 function render(){
-  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab && V.view!=='team' && tab!=='profile'));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab && V.view!=='team' && tab!=='profile' && tab!=='settings'));
   $("#profBtn").classList.toggle('on',tab==='profile'); paintProfBtn();
+  $("#setBtn").classList.toggle('on',tab==='settings'); $("#setBtn").innerHTML=GEAR;
+  if(tab==='settings') return viewSettings();
   if(tab==='profile') return viewProfile();
   if(tab==='diary') return viewDiary(); if(tab==='reviews') return viewReviews();
   return V.view==='team' ? viewTeam() : viewMatches();
@@ -397,7 +410,7 @@ function modeBar(){
 }
 function viewMatches(){ return V.mode==='browse' ? viewBrowse() : viewRecent(); }
 function viewRecent(){
-  const pool=recentPool(), tc=THEME_COMP[theme];
+  const pool=recentPool(), tc=THEME_COMP;
   const f=V.scope==='all'?pool:pool.filter(r=>isMajor(compName(r[5])));
   const byDay=new Map(); for(const r of f){ if(!byDay.has(r[0])) byDay.set(r[0],[]); byDay.get(r[0]).push(r) }
   const days=[...byDay.keys()], show=days.slice(0,V.days);
@@ -546,6 +559,8 @@ function feedClick(e){
 function profileClick(e){
   const t=e.target;
   if(feedClick(e)) return true;
+  if(t.closest('#setBtn')){tab='settings';V.view='matches';V.friend=null;V.pedit=false;render();window.scrollTo(0,0);return true}
+  const pl=t.closest('.pal'); if(pl){setTheme(pl.dataset.pal);render();return true}
   if(t.closest('#profBtn')){tab='profile';V.view='matches';V.friend=null;V.pedit=false;render();return true}
   if(t.id==='pickAv'){$('#avfile').click();return true}
   if(t.id==='rmAv'){V.pdraft.av='';$("#avprev").innerHTML=avatarHTML({av:'',name:$("#pname").value},96);return true}
@@ -573,7 +588,6 @@ document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.id==='fadd
 document.addEventListener("click",e=>{
   const t=e.target;
   if(profileClick(e)) return;
-  const th=t.closest("#themes button"); if(th){setTheme(th.dataset.theme,true);return}
   const tb=t.closest("nav button"); if(tb){tab=tb.dataset.tab;V.view='matches';V.friend=null;V.pedit=false;render();return}
   if(t.closest("#logo")){tab='matches';V.view='matches';V.mode='recent';V.friend=null;V.pedit=false;render();return}
   if(t.closest("[data-close]")||t===$("#ov")){closeModal();return}
@@ -608,11 +622,10 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
 function openTeam(id){V.friend=null;V.pedit=false;V.team=id;V.opp=null;V.tcomp='all';V.tseason='all';V.shown=60;V.view='team';tab='matches';render();window.scrollTo(0,0)}
 document.addEventListener("focusin",e=>{ if(e.target.id==="oppq"&&!e.target._h){e.target._h=1;hookSearch(e.target,$("#dd2"),id=>{V.opp=id;V.shown=60;render()})} });
 
-function setTheme(k,user){
+function setTheme(k){
+  if(!PALS.some(p=>p[0]===k)) k="sl";
   theme=k; document.body.dataset.theme=k;
-  document.querySelectorAll("#themes button").forEach(b=>b.classList.toggle("on",b.dataset.theme===k));
-  $("#heroTag").textContent=THEME_COMP[k];
-  if(IDX){if(user)V.mode='browse';V.comp=COMP_ID[THEME_COMP[k]];V.season=(IDX.compSeasons[V.comp]||[])[0];V.view='matches';tab='matches';render()}
+  try{localStorage.setItem("tribun_theme",k)}catch(e){}
 }
 (async function boot(){
   try{ await decodeData(); }catch(e){
@@ -623,7 +636,8 @@ function setTheme(k,user){
   $("#foot").innerHTML=`Tribün · ${IDX.teams.length.toLocaleString('tr')} takım, yaklaşık ${Math.round(total/1000)} bin maç. Hazırlık maçları dahil değil. Son derleme: ${BUILT}.<br>Veri: openfootball, footballcsv, football-data.co.uk, martj42/international_results (CC0). Bağımsız bir proje; UEFA ile bağlantısı yoktur.`;
   hookSearch($("#q"),$("#dd"),openTeam);
   buildFR(); paintProfBtn();
-  setTheme(theme);
+  let st=null; try{st=localStorage.getItem('tribun_theme')}catch(e){}
+  setTheme(st||theme); render();
 })();
 </script>
 </body>
