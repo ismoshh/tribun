@@ -162,7 +162,7 @@ if (fs.existsSync(CLD)) for (const sd of fs.readdirSync(CLD)){
 /* ---------- 3b) Elle eklenen eksik maçlar (extras.csv: date,home,away,hs,as,competition,stage) ---------- */
 const EX = path.join(__dirname,'extras.csv');
 if (fs.existsSync(EX)) for (const l of fs.readFileSync(EX,'utf8').split(/\r?\n/).slice(1)) { if(!l.trim()) continue; const c=l.split(',');
-  add(c[0], teamKey(c[1]), teamKey(c[2]), +c[3], +c[4], compId(c[5]), c.slice(6).join(',')||'', 9, '1999-00'); }
+  add(c[0], teamKey(c[1]), teamKey(c[2]), +c[3], +c[4], compId(c[5]), c.slice(6).join(',')||'', 9, ''); }
 
 /* ---------- 4) Milli takımlar (hazırlık maçları HARİÇ) ---------- */
 const INT = path.join(DL,'international_results','results.csv');
