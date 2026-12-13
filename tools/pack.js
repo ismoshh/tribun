@@ -15,6 +15,7 @@ const blob=zlib.gzipSync(raw,{level:9}).toString('base64');
 const built=new Date().toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'long',timeStyle:'short'});
 let html=fs.readFileSync(path.join(__dirname,'..','src','template.html'),'utf8');
 if(!html.includes('@@BLOB@@')||!html.includes('@@BUILT@@')){console.error('Şablonda yer tutucu yok');process.exit(1)}
-html=html.replace('@@BUILT@@',()=>built).replace('@@BLOB@@',()=>blob);
+let xp='[]'; try{ if(process.argv[4]){ const a=JSON.parse(fs.readFileSync(path.resolve(process.argv[4]),'utf8')); if(Array.isArray(a)&&a.length>100) xp=JSON.stringify(a).replace(/</g,'\\u003c'); } }catch(e){ console.log('players.json okunamadı:',e.message) }
+html=html.replace('@@BUILT@@',()=>built).replace('@@BLOB@@',()=>blob).replace('@@PLAYERS@@',()=>xp);
 fs.mkdirSync(path.dirname(TARGET),{recursive:true}); fs.writeFileSync(TARGET,html);
-console.log('maç',lines.length,'| html MB',(fs.statSync(TARGET).size/1e6).toFixed(1),'| derleme',built);
+console.log('ek futbolcu',JSON.parse(xp).length,'| maç',lines.length,'| html MB',(fs.statSync(TARGET).size/1e6).toFixed(1),'| derleme',built);
