@@ -123,6 +123,10 @@
   footer{color:var(--muted);font-size:12.5px;padding:34px 0 50px;text-align:center;line-height:1.6}
 
   .pbtn{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--panel2);padding:0;overflow:hidden;display:grid;place-items:center;color:var(--muted);flex:none}
+  .phs{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0}
+  .ph{position:relative;width:104px;height:104px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}.ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .phx{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:13px;padding:0}
+  .phadd{width:104px;height:104px;border-radius:12px;border:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:12.5px;font-weight:700;cursor:pointer;text-align:center}.phadd:hover{border-color:var(--accent);color:var(--text)}.phadd span{font-size:24px}
   .gmenu{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
   .gcard{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:left;color:var(--text);display:flex;flex-direction:column;gap:8px}
   .gcard:hover{border-color:var(--accent)} .gcard b{font-size:17px} .gcard span{color:var(--muted);font-size:14px;line-height:1.4} .gcard em{font-style:normal;font-weight:700;color:var(--accent);font-size:14px}
@@ -346,6 +350,22 @@ function render(){
   return V.view==='team' ? viewTeam() : viewMatches();
 }
 
+/* ---- Maçı nerede izledim: fotoğraflar (yalnızca bu cihazda, localStorage) ---- */
+let PH={}; try{PH=JSON.parse(localStorage.getItem("tribun_photos")||"{}")}catch(e){}
+function phSave(){try{localStorage.setItem("tribun_photos",JSON.stringify(PH));return true}catch(e){return false}}
+function photosHTML(id){const a=PH[id]||[];
+  return `<div class="phs">${a.map((u,i)=>`<div class="ph"><img src="${u}" alt="Maçı izlediğim yer"><button class="phx" data-delph="${i}" aria-label="Fotoğrafı sil">✕</button></div>`).join("")}${a.length<3?`<label class="phadd"><input type="file" id="pfile" accept="image/*" hidden><span>📷</span>Fotoğraf ekle</label>`:""}</div><div class="gsmall">En fazla 3 fotoğraf. Fotoğraflar yalnızca bu cihazda, tarayıcında saklanır; sunucuya yüklenmez.</div><div class="gsmall" id="pherr" style="color:#f4212e"></div>`}
+function paintPhotos(id){const w=$("#phwrap");if(w)w.innerHTML=photosHTML(id)}
+function addPhoto(id,file){const err=()=>{const e=$("#pherr");if(e)e.textContent="Fotoğraf eklenemedi (dosya okunamadı ya da tarayıcı alanı dolu)."};
+  if(!file||!/^image\//.test(file.type))return;
+  const rd=new FileReader();rd.onerror=err;rd.onload=()=>{const im=new Image();im.onerror=err;im.onload=()=>{
+    const k=Math.min(1,960/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);const u=c.toDataURL("image/jpeg",.72);
+    (PH[id]=PH[id]||[]).push(u);if(!phSave()){PH[id].pop();if(!PH[id].length)delete PH[id];err();return}
+    touch(id);save&&save();paintPhotos(id)};im.src=rd.result};rd.readAsDataURL(file)}
+document.addEventListener("change",e=>{if(e.target.id==="pfile"){const b=e.target.closest(".mbody");if(b)addPhoto(b.dataset.id,e.target.files[0])}});
+document.addEventListener("click",e=>{const d=e.target.closest("[data-delph]");if(!d)return;const b=d.closest(".mbody");if(!b)return;const id=b.dataset.id;
+  (PH[id]||[]).splice(+d.dataset.delph,1);if(PH[id]&&!PH[id].length)delete PH[id];phSave();paintPhotos(id)});
 /* =====================  MODAL  ===================== */
 function openModal(id){
   const m=REG[id]||S.meta[id]; if(!m) return;
@@ -368,6 +388,8 @@ function openModal(id){
       <div class="lbl">Not</div>
       <textarea id="rtext" rows="3" placeholder="Bu maç nasıldı?"></textarea>
       <div class="row" style="margin-top:12px"><button class="btn" id="post">Kaydet</button></div>
+      <div class="lbl">Maçı nerede izledim</div>
+      <div id="phwrap">${photosHTML(id)}</div>
       <h2 class="sec"><span>Notların</span></h2>
       ${mine.map(r=>`<div class="rev"><div class="av">Sen</div><div><div class="u">Sen<small>${new Date(r.t).toLocaleDateString("tr-TR")}</small></div>${rating?starsHTML(rating):''}<p>${esc(r.text)}</p></div></div>`).join('')||'<div class="empty" style="padding:16px 0">Henüz not yok. Topluluk yorumları ileride sunucu eklenince gelecek.</div>'}
     </div>`;
