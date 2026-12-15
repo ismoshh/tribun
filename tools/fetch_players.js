@@ -25,7 +25,7 @@ function cleanClub(c){
 async function sparql(q){
   for (let t = 0; t < 3; t++){
     try {
-      const r = await fetch(EP + '?format=json&query=' + encodeURIComponent(q), { headers: { 'User-Agent': UA, 'Accept': 'application/sparql-results+json' }, signal: AbortSignal.timeout(110000) });
+      const r = await fetch(EP + '?format=json&query=' + encodeURIComponent(q), { headers: { 'User-Agent': UA, 'Accept': 'application/sparql-results+json' }, signal: AbortSignal.timeout(60000) });
       if (r.status === 429 || r.status >= 500){ await new Promise(s => setTimeout(s, 15000 * (t+1))); continue; }
       if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + (await r.text()).slice(0,120));
       return JSON.parse(await r.text()).results.bindings;
@@ -63,7 +63,9 @@ function assemble(pRows, cRows){
   return out;
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const DEADLINE = Date.now() + 200000;   // 200 sn sonra kalan dilimler atlanır, eldekiyle devam
 async function band(lo, hi, P, C, depth = 0){
+  if (Date.now() > DEADLINE){ console.log(`sitelinks ${lo}-${hi}: süre doldu, atlandı`); return 0; }
   try {
     const a = await sparql(qPlayers(lo, hi)); await sleep(2000);
     const b = await sparql(qClubs(lo, hi)); P.push(...a); C.push(...b);

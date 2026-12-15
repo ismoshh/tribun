@@ -55,6 +55,7 @@ jobs:
         run: node tools/fetch_goalapi.js dl/live3.json
       - name: Futbolcu listesi (Wikidata)
         continue-on-error: true
+        timeout-minutes: 5
         run: node tools/fetch_players.js dl/players.json
       - name: Veriyi derle
         run: node tools/build.js dl out
